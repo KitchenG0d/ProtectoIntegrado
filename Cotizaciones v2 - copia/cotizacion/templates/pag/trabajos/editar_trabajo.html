@@ -1,0 +1,222 @@
+{% extends 'pag/base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css_js/trabajo/crear_trabajo.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-edit"></i> {{ titulo }}</h1>
+    <p class="subtitle">Modifique la información de la bodega en el sistema</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card form-card">
+            <div class="card-header">
+                <h5><i class="fas fa-warehouse"></i> Información del Trabajo/Servicio</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.nombre }}
+                        <label for="{{ form.nombre.id_for_label }}">
+                            <i class="fas fa-warehouse"></i> {{ form.nombre.label }}
+                        </label>
+                        {% if form.nombre.errors %}
+                        <div class="error-message">
+                            {{ form.nombre.errors }}
+                        </div>
+                        {% endif %}
+                        {% if form.nombre.help_text %}
+                        <div class="form-text">{{ form.nombre.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.ubicacion }}
+                        <label for="{{ form.ubicacion.id_for_label }}">
+                            <i class="fas fa-map-marker-alt"></i> {{ form.ubicacion.label }}
+                        </label>
+                        {% if form.ubicacion.errors %}
+                        <div class="error-message">
+                            {{ form.ubicacion.errors }}
+                        </div>
+                        {% endif %}
+                        {% if form.ubicacion.help_text %}
+                        <div class="form-text">{{ form.ubicacion.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        {{ form.descripcion }}
+                        <label for="{{ form.descripcion.id_for_label }}">
+                            <i class="fas fa-align-left"></i> {{ form.descripcion.label }}
+                        </label>
+                        {% if form.descripcion.errors %}
+                        <div class="error-message">
+                            {{ form.descripcion.errors }}
+                        </div>
+                        {% endif %}
+                        {% if form.descripcion.help_text %}
+                        <div class="form-text">{{ form.descripcion.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating">
+                        {{ form.precio }}
+                        <label for="{{ form.precio.id_for_label }}">
+                            <i class="fas fa-dollar-sign"></i> Precio del trabajo/servicio
+                        </label>
+                        {% if form.precio.errors %}
+                        <div class="error-message">
+                            {{ form.precio.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="form-floating mb-3">
+                        {{ form.impuesto_adicional }}
+                        <label for="{{ form.impuesto_adicional.id_for_label }}">
+                            <i class="fas fa-percentage"></i> Impuesto adicional (%)
+                        </label>
+                        {% if form.impuesto_adicional.errors %}
+                            <div class="error-message">
+                                {{ form.impuesto_adicional.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mt-4">
+                        <a href="{% url 'listar_trabajos' %}" class="btn btn-secondary btn-action">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-action">
+                            <i class="fas fa-save"></i> {{ accion }} Trabajo/Servicio
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card info-card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Información Actual</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="text-info mb-3">
+                        <i class="fas fa-warehouse"></i> Datos del Trabajo/Servicio:
+                    </h6>
+                    <ul class="info-list">
+                        <li><strong>Nombre:</strong> {{ trabajo.nombre }}</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-warning mb-3">
+                        <i class="fas fa-exclamation-triangle"></i> Importante:
+                    </h6>
+                    <p class="small text-muted">
+                        <strong>Cambio de Nombre:</strong> Al cambiar el nombre, se actualizará en todos las cotizaciones almacenadas.
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-success mb-3">
+                        <i class="fas fa-lightbulb"></i> Consejos Útiles:
+                    </h6>
+                    <p class="small text-muted">
+                        <strong>Nombre:</strong> Use nombres descriptivos y únicos para facilitar la identificación.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Descripción:</strong> Agregue información sobre el trabajo/servicio.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'css_js/trabajo/crear_trabajo.js' %}"></script>
+    <script>
+        // Validación en tiempo real
+        document.addEventListener('DOMContentLoaded', function() {
+            const nombreField = document.getElementById('{{ form.nombre.id_for_label }}');
+            const ubicacionField = document.getElementById('{{ form.ubicacion.id_for_label }}');
+            const descripcionField = document.getElementById('{{ form.descripcion.id_for_label }}');
+            
+            // Contador de caracteres para descripción
+            if (descripcionField) {
+                const maxLength = 500;
+                const counter = document.createElement('div');
+                counter.className = 'form-text text-end';
+                counter.style.fontSize = '0.8rem';
+                descripcionField.parentNode.appendChild(counter);
+                
+                function updateCounter() {
+                    const remaining = maxLength - descripcionField.value.length;
+                    counter.textContent = `${descripcionField.value.length}/${maxLength} caracteres`;
+                    counter.className = remaining < 50 ? 'form-text text-end text-warning' : 'form-text text-end text-muted';
+                }
+                
+                descripcionField.addEventListener('input', updateCounter);
+                updateCounter();
+            }
+            
+            // Validación de longitud mínima para ubicación
+            if (ubicacionField) {
+                ubicacionField.addEventListener('blur', function() {
+                    const ubicacion = this.value.trim();
+                    if (ubicacion.length > 0 && ubicacion.length < 5) {
+                        this.classList.add('is-invalid');
+                        
+                        // Crear o actualizar mensaje de error
+                        let errorDiv = this.parentNode.querySelector('.validation-error');
+                        if (!errorDiv) {
+                            errorDiv = document.createElement('div');
+                            errorDiv.className = 'validation-error text-danger small mt-1';
+                            this.parentNode.appendChild(errorDiv);
+                        }
+                        errorDiv.textContent = 'La ubicación debe tener al menos 5 caracteres.';
+                    } else {
+                        this.classList.remove('is-invalid');
+                        const errorDiv = this.parentNode.querySelector('.validation-error');
+                        if (errorDiv) {
+                            errorDiv.remove();
+                        }
+                    }
+                });
+            }
+            
+            // Validación de nombre único (opcional - requiere AJAX)
+            if (nombreField) {
+                nombreField.addEventListener('blur', function() {
+                    const nombre = this.value.trim();
+                    if (nombre && nombre !== '{{ bodega.nombre }}') {
+                        // Aquí podrías agregar validación AJAX si lo deseas
+                        console.log('Validando nombre de bodega:', nombre);
+                    }
+                });
+            }
+            
+            // Capitalizar primera letra del nombre
+            if (nombreField) {
+                nombreField.addEventListener('blur', function() {
+                    if (this.value) {
+                        this.value = this.value.charAt(0).toUpperCase() + this.value.slice(1);
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

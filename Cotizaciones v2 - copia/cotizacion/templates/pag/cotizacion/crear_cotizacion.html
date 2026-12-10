@@ -1,0 +1,274 @@
+{% extends 'pag/base.html' %}
+
+{% block title %}Crear Cotizacion{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css_js/cotizacion/crear_cotizacion.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-plus-circle"></i> Crear Nueva Cotizacion</h1>
+    <p class="subtitle">Agregue un nuevo libro, revista o enciclopedia al inventario de la librería</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card form-card">
+            <div class="card-header">
+                <h5><i class="fas fa-edit"></i> Formulario de Producto</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-floating">
+                        {{ form.rut }}
+                        <label for="{{ form.rut.id_for_label }}">
+                            <i class="fas fa-book"></i> RUT
+                        </label>
+                        {% if form.rut.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form.rut.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating">
+                        {{ form.nombre }}
+                        <label for="{{ form.nombre.id_for_label }}">
+                            <i class="fas fa-tags"></i> Nombre
+                        </label>
+                        {% if form.nombre.errors %}
+                        <div class="error-message">
+                            {{ form.nombre.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating">
+                        {{ form.direccion }}
+                        <label for="{{ form.direccion.id_for_label }}">
+                            <i class="fas fa-align-left"></i> Direccion
+                        </label>
+                        {% if form.direccion.errors %}
+                        <div class="error-message">
+                            {{ form.direccion.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-floating">
+                        {{ form.ciudad }}
+                        <label for="{{ form.ciudad.id_for_label }}">
+                            <i class="fas fa-building"></i> Ciudad
+                        </label>
+                        {% if form.ciudad.errors %}
+                        <div class="error-message">
+                            {{ form.ciudad.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-floating">
+                        {{ form.mail }}
+                        <label for="{{ form.mail.id_for_label }}">
+                            <i class="fa-solid fa-envelope"></i> Mail
+                        </label>
+                        {% if form.mail.errors %}
+                        <div class="error-message">
+                            {{ form.mail.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- filepath: c:\Users\isaia\OneDrive\Desktop\Cotizaciones\cotizacion\templates\pag\productos\crear_cotizacion.html -->
+                    <div class="form-floating">
+                        <select name="trabajos" id="trabajos-select" class="form-control">
+                            <option value="" selected>Seleccione</option>
+                            {% for trabajo in form.trabajos.field.queryset %}
+                                <option value="{{ trabajo.id }}" data-precio="{{ trabajo.precio }}" data-impuesto="{{ trabajo.impuesto_adicional }}">
+                                    {{ trabajo }}
+                                </option>
+
+                            {% endfor %}
+                        </select>
+                        <label for="trabajos-select">
+                            <i class="fas fa-briefcase"></i> Trabajos/Servicios
+                        </label>
+                        {% if form.trabajos.errors %}
+                        <div class="error-message">
+                            {{ form.trabajos.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-floating">
+                        {{ form.moneda }}
+                        <label for="{{ form.moneda.id_for_label }}">
+                            <i class="fas fa-coins"></i> Tipo de Moneda
+                        </label>
+                        {% if form.moneda.errors %}
+                        <div class="error-message">
+                            {{ form.moneda.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+
+                    
+                    <div id="cotizacion-precios" style="display:none;">
+                        <div><strong>Precio:</strong> $<span id="precio-trabajo">0</span></div>
+                        <div><strong>IVA (19%):</strong> $<span id="iva-trabajo">0</span></div>
+                        <div><strong>Impuesto adicional:</strong> $<span id="impuesto-trabajo">0</span></div>
+                        <div><strong>Total:</strong> $<span id="total-trabajo">0</span></div>
+                    </div>
+
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mt-4">
+                        <a href="" class="btn btn-secondary btn-action">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-action">
+                            <i class="fas fa-save"></i> Guardar Cotizacions
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card info-card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Guía de Ayuda</h5>
+            </div>
+            <div class="card-body"> 
+                <div class="mb-4">
+                    <h6 class="text-success mb-3">
+                        <i class="fas fa-lightbulb"></i> Consejos Útiles:
+                    </h6>
+                    <p class="small text-muted">
+                        <strong>Rut:</strong> Rut de la persona a cotizar.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Nobbre:</strong> Nombre de la persona.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Direccion:</strong> Direccion de la persona o local.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Ciudad:</strong> Ciudad de la persona o local.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Mail:</strong> Correo electrónico al cual se enviará la cotización.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Trabajos/Servicios:</strong> Trabajos/Servicios creados por el momento.
+                    </p>
+                    <p class="small text-muted">
+                        <strong>Moneda:</strong> Tipos de monedas con la cual el cliente va a pagar.
+                    </p>
+                </div>
+                
+                <div class="alert-custom">
+                    <i class="fa-solid fa-suitcase"></i>
+                    <strong>¿Necesitas un nuevo trabajo?</strong><br>
+                    Puede <a href="{% url 'crear_trabajo' %}">crear un nuevo trabajo</a> desde aquí.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'css_js/cotizacion/crear_cotizacion.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectMoneda = document.querySelector('select[name="moneda"]');
+    const precioSpan = document.getElementById('precio-trabajo');
+    const ivaSpan = document.getElementById('iva-trabajo');
+    const totalSpan = document.getElementById('total-trabajo');
+    const selectTrabajo = document.getElementById('trabajos-select');
+    const preciosDiv = document.getElementById('cotizacion-precios');
+
+function getPrecioCLP() {
+    const selectedOption = selectTrabajo.options[selectTrabajo.selectedIndex];
+    return parseFloat(selectedOption.getAttribute('data-precio')) || 0;
+}
+
+function getImpuesto() {
+    const selectedOption = selectTrabajo.options[selectTrabajo.selectedIndex];
+    return parseFloat(selectedOption.getAttribute('data-impuesto')) || 0;
+}
+
+function actualizarPrecios(tasa) {
+    let precioCLP = getPrecioCLP();
+    let impuestoPct = getImpuesto();
+    let monedaSeleccionada = selectMoneda.value;
+
+    if (precioCLP > 0 && monedaSeleccionada && monedaSeleccionada !== "") {
+        preciosDiv.style.display = 'block';
+
+        let precio = precioCLP * tasa;
+        let iva = precio * 0.19;
+        let impuesto = precio * (impuestoPct / 100);
+        let total = precio + iva + impuesto;
+
+        if (monedaSeleccionada === 'CLP') {
+            precioSpan.textContent = Math.round(precio);
+            ivaSpan.textContent = Math.round(iva);
+            totalSpan.textContent = Math.round(total);
+        } else {
+            precioSpan.textContent = precio.toFixed(2);
+            ivaSpan.textContent = iva.toFixed(2);
+            totalSpan.textContent = total.toFixed(2);
+        }
+
+        // Muestra también el impuesto adicional
+        let impuestoDiv = document.getElementById('impuesto-trabajo');
+        if (!impuestoDiv) {
+            impuestoDiv = document.createElement('div');
+            impuestoDiv.id = 'impuesto-trabajo';
+            preciosDiv.insertBefore(impuestoDiv, totalSpan.parentNode.nextSibling);
+        }
+        impuestoDiv.innerHTML = `<strong>(${impuestoPct}%):</strong> $${monedaSeleccionada === 'CLP' ? Math.round(impuesto) : impuesto.toFixed(2)}`;
+    } else {
+        preciosDiv.style.display = 'none';
+    }
+}
+
+
+function obtenerTasa(moneda) {
+    let precioCLP = getPrecioCLP();
+    if (precioCLP > 0 && moneda && moneda !== "") {
+        if (moneda === 'CLP') {
+            actualizarPrecios(1);
+        } else {
+            fetch('https://open.er-api.com/v6/latest/CLP')
+                .then(response => response.json())
+                .then(data => {
+                    let tasa = data.rates[moneda] || 1;
+                    actualizarPrecios(tasa);
+                });
+        }
+    } else {
+        preciosDiv.style.display = 'none';
+    }
+}
+
+selectMoneda.addEventListener('change', function() {
+    obtenerTasa(this.value);
+});
+
+selectTrabajo.addEventListener('change', function() {
+    obtenerTasa(selectMoneda.value);
+});
+
+// Inicializa con la moneda y trabajo seleccionados
+obtenerTasa(selectMoneda.value);
+});
+</script>
+{% endblock %}

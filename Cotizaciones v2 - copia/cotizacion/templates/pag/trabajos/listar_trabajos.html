@@ -1,0 +1,199 @@
+{% extends 'pag/base.html' %}
+
+{% block title %}Trabajos{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css_js/trabajo/listar_trabajo.css' %}">
+<style>
+/* Responsividad para tabla de trabajos */
+.table-container {
+    overflow-x: auto;
+}
+
+/* Botones más cómodos para móviles */
+.action-btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 1rem;
+}
+
+/* Estilo tipo card para móviles */
+@media (max-width: 576px) {
+    table.table thead {
+        display: none;
+    }
+    table.table tbody, table.table tr, table.table td {
+        display: block;
+        width: 100%;
+    }
+    table.table tr {
+        margin-bottom: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 0.5rem;
+    }
+    table.table td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+        border: none;
+        border-bottom: 1px solid #eee;
+    }
+    table.table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 1rem;
+        width: 45%;
+        text-align: left;
+        font-weight: bold;
+    }
+    table.table td:last-child {
+        border-bottom: 0;
+    }
+    /* Ajuste para botones de acción */
+    .action-buttons {
+        text-align: left;
+        padding-left: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% load humanize %}
+<div class="page-header">
+    <h1><i class="fas fa-briefcase"></i> Gestión de Trabajos/Servicios</h1>
+    {% if user.perfil.rol != 'asistente' %}
+        <a href="{% url 'crear_trabajo' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nuevo Trabajo
+        </a>
+    {% endif %}
+</div>
+
+<div class="card trabajos-card">
+    <div class="card-header">
+        <h5><i class="fas fa-list"></i> Lista de Trabajos Registrados</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trabajo in trabajos %}
+                    <tr>
+                        <td data-label="Nombre">{{ trabajo.nombre }}</td>
+                        <td data-label="Descripción">{{ trabajo.descripcion|default:"Sin descripción" }}</td>
+                        <td data-label="Precio">${{ trabajo.precio|intcomma }}</td>
+                        <td data-label="Acciones">
+                            {% if user.perfil.rol != 'asistente' %}
+                            <div class="action-buttons">
+                                <a href="{% url 'editar_trabajo' trabajo.pk %}" class="action-btn btn-edit" title="Editar Trabajo">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="action-btn btn-delete" title="Eliminar Trabajo"
+                                        data-trabajo-id="{{ trabajo.pk }}"
+                                        data-trabajo-nombre="{{ trabajo.nombre }}"
+                                        onclick="confirmDelete(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="p-0">
+                            <div class="empty-state">
+                                <i class="fas fa-briefcase"></i>
+                                <h4>No hay trabajos registrados</h4>
+                                {% if user.perfil.rol != 'asistente' %}
+                                    <p>Comience creando trabajos para sus cotizaciones</p>
+                                    <a href="{% url 'crear_trabajo' %}" class="btn btn-success">
+                                        <i class="fas fa-plus"></i> Crear Primer Trabajo
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINACIÓN -->
+        <div class="custom-pagination action-buttons">
+            {% if cotizaciones.has_previous %}
+                <a class="action-btn btn-paginator" href="?page={{ cotizaciones.previous_page_number }}">&laquo; Anterior</a>
+            {% else %}
+                <span class="action-btn btn-paginator disabled">&laquo; Anterior</span>
+            {% endif %}
+
+            {% if cotizaciones.has_next %}
+                <a class="action-btn btn-paginator" href="?page={{ cotizaciones.next_page_number }}">Siguiente &raquo;</a>
+            {% else %}
+                <span class="action-btn btn-paginator disabled">Siguiente &raquo;</span>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal de eliminación -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-briefcase text-danger" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h6>¿Está seguro que desea eliminar el trabajo?</h6>
+                    <p class="text-muted mb-3">
+                        <strong id="trabajoNombreToDelete"></strong>
+                    </p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Eliminar Trabajo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(button) {
+    const trabajoId = button.getAttribute('data-trabajo-id');
+    const trabajoNombre = button.getAttribute('data-trabajo-nombre');
+    document.getElementById('trabajoNombreToDelete').textContent = trabajoNombre;
+    const deleteForm = document.getElementById('deleteForm');
+    deleteForm.action = `{% url 'eliminar_trabajo' 0 %}`.replace('0', trabajoId);
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'pag/base.html' %}
+
+{% block title %}Cotizaciones{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css_js/cotizacion/listar_cotizacion.css' %}">
+<style>
+/* Ajustes para responsividad */
+.table-container {
+    overflow-x: auto;
+}
+
+/* Botones más cómodos para móviles */
+.action-btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 1rem;
+}
+
+/* Estilo tipo card para móviles */
+@media (max-width: 576px) {
+    table.table thead {
+        display: none;
+    }
+    table.table tbody, table.table tr, table.table td {
+        display: block;
+        width: 100%;
+    }
+    table.table tr {
+        margin-bottom: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 0.5rem;
+    }
+    table.table td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+        border: none;
+        border-bottom: 1px solid #eee;
+    }
+    table.table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 1rem;
+        width: 45%;
+        text-align: left;
+        font-weight: bold;
+    }
+    table.table td:last-child {
+        border-bottom: 0;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% load humanize %}
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice-dollar"></i> Gestión de Cotizaciones</h1>
+    {% if user.perfil.rol != 'asistente' %}
+        <a href="{% url 'crear_cotizacion' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nueva Cotización
+        </a>
+    {% endif %}
+</div>
+
+<div class="card cotizaciones-card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            Lista de Cotizaciones Registradas
+            <span class="badge bg-light text-dark ms-2">{{ total_cotizaciones }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>RUT</th>
+                        <th>Nombre</th>
+                        <th class="d-none d-sm-table-cell">Dirección</th>
+                        <th class="d-none d-md-table-cell">Ciudad</th>
+                        <th class="d-none d-md-table-cell">Mail</th>
+                        <th>Trabajos/Servicios</th>
+                        <th>Monto Total</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cotizacion in cotizaciones %}
+                    <tr>
+                        <td data-label="RUT">{{ cotizacion.rut }}</td>
+                        <td data-label="Nombre">{{ cotizacion.nombre }}</td>
+                        <td data-label="Dirección" class="d-none d-sm-table-cell">{{ cotizacion.direccion }}</td>
+                        <td data-label="Ciudad" class="d-none d-md-table-cell">{{ cotizacion.ciudad }}</td>
+                        <td data-label="Mail" class="d-none d-md-table-cell">{{ cotizacion.mail }}</td>
+                        <td data-label="Trabajos/Servicios">
+                            {% for ct in cotizacion.cotizaciontrabajo_set.all %}
+                                {{ ct.nombre_trabajo }}: {{ ct.precio_trabajo|floatformat:0 }}<br>
+                            {% endfor %}
+                        </td>
+                        <td data-label="Monto Total">{{ cotizacion.monto_formateado }}</td>
+                        <td data-label="Acción">
+                        {% if cotizacion.pdf %}
+                            <a href="{{ cotizacion.pdf.url }}" target="_blank">Ver PDF</a>
+                        {% else %}
+                            <span class="text-muted">Sin PDF</span>
+                        {% endif %}
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="p-0">
+                            <div class="empty-state">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <h4>No hay cotizaciones registradas</h4>
+                                {% if user.perfil.rol != 'asistente' %}
+                                    <p>Comience agregando cotizaciones</p>
+                                    <a href="{% url 'crear_cotizacion' %}" class="btn btn-success mt-3">
+                                        <i class="fas fa-plus"></i> Crear Cotización
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINACIÓN -->
+        <div class="custom-pagination action-buttons">
+            {% if cotizaciones.has_previous %}
+                <a class="action-btn btn-paginator" href="?page={{ cotizaciones.previous_page_number }}">&laquo; Anterior</a>
+            {% else %}
+                <span class="action-btn btn-paginator disabled">&laquo; Anterior</span>
+            {% endif %}
+
+            {% if cotizaciones.has_next %}
+                <a class="action-btn btn-paginator" href="?page={{ cotizaciones.next_page_number }}">Siguiente &raquo;</a>
+            {% else %}
+                <span class="action-btn btn-paginator disabled">Siguiente &raquo;</span>
+            {% endif %}
+        </div>
+
+        <!-- FIN PAGINACIÓN -->
+    </div>
+</div>
+{% endblock %}
